@@ -253,8 +253,10 @@
       i2.type = "text";
       i2.id = "g" + i;
       i2.inputMode = "numeric";
-      i2.placeholder = "0 - 100";
+      i2.placeholder = "0-100";
       i2.autocomplete = "off";
+      i2.dir = "ltr";
+      i2.style.textAlign = "right";
       i2.value = (state.grades[i] === undefined || state.grades[i] === null) ? "" : String(state.grades[i]);
       f2.appendChild(l2); f2.appendChild(i2);
 
