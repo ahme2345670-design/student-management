@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>إدارة الطلاب — الدرجات والتقديرات</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --brand:#0f766e; --brand-soft:#ccfbf1;
+    --a:#15803d; --a-bg:#dcfce7;
+    --b:#0e7490; --b-bg:#cffafe;
+    --c:#a16207; --c-bg:#fef9c3;
+    --d:#c2410c; --d-bg:#ffedd5;
+    --f:#b91c1c; --f-bg:#fee2e2;
+    --err:#dc2626; --err-bg:#fef2f2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,#e3f4f0 0,#f1f5f9 300px,#f1f5f9 100%);
+    color:var(--ink);line-height:1.65;min-height:100vh;-webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:16px 14px 56px}
+  header.top{text-align:center;padding:10px 4px 16px}
+  header.top .badge{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.72rem;font-weight:700;letter-spacing:.2px}
+  header.top h1{margin:10px 0 0;font-size:1.5rem;letter-spacing:-.3px}
+  header.top p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 26px -20px rgba(15,23,42,.45);margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:1.02rem}
+  .card .hint{margin:0 0 14px;color:var(--muted);font-size:.83rem}
+
+  label{display:block;font-size:.82rem;font-weight:600;color:#334155;margin-bottom:5px}
+  input[type=text]{
+    width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;
+    font:inherit;font-size:1rem;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=text]::placeholder{color:#94a3b8;font-size:.9rem}
+  input[type=text]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+  input.bad{border-color:var(--err);background:var(--err-bg)}
+  input.bad:focus{box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+
+  .row1{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .row1 .grow{flex:1 1 140px;min-width:120px}
+
+  button{
+    font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;
+    background:var(--brand);color:#fff;transition:transform .06s,filter .15s;white-space:nowrap;
+  }
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:translateY(1px)}
+  button.ghost{background:#fff;color:var(--brand);border:1px solid #99f6e4}
+  button.ghost:hover{background:#f0fdfa}
+
+  .err{margin:7px 0 0;font-size:.82rem;color:var(--err);font-weight:600;min-height:0}
+  .err:empty{display:none}
+
+  .srows{display:flex;flex-direction:column;gap:10px;margin:14px 0 16px}
+  .srow{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:8px;align-items:end;
+    padding:10px;border:1px solid var(--line);border-radius:13px;background:#f8fafc}
+  .srow .num{width:26px;height:26px;border-radius:8px;background:var(--brand-soft);color:var(--brand);
+    font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+  .srow label{font-size:.74rem;color:#64748b;margin-bottom:3px}
+  .srow input{padding:9px 10px;font-size:.95rem}
+  .srow .err{grid-column:1/-1;margin:0}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:13px}
+  table{border-collapse:collapse;width:100%;font-size:.9rem;background:#fff}
+  th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  thead th{background:#f0fdfa;color:#0f766e;font-size:.78rem;font-weight:800;letter-spacing:.2px}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:nth-child(even){background:#fbfdfd}
+  td.name{text-align:right;font-weight:600;white-space:normal;word-break:break-word;min-width:110px}
+  td.grade{font-variant-numeric:tabular-nums;font-weight:700}
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 9px;
+    border-radius:9px;font-weight:800;font-size:.82rem}
+  .L-A{background:var(--a-bg);color:var(--a)} .L-B{background:var(--b-bg);color:var(--b)}
+  .L-C{background:var(--c-bg);color:var(--c)} .L-D{background:var(--d-bg);color:var(--d)}
+  .L-F{background:var(--f-bg);color:var(--f)}
+  .cls{font-weight:700;font-size:.84rem}
+  .cls small{display:block;color:var(--muted);font-weight:500;font-size:.68rem;letter-spacing:.2px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;margin-top:14px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc}
+  .stat .k{font-size:.74rem;color:var(--muted);font-weight:600}
+  .stat .v{font-size:1.22rem;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+  .stat.ok .v{color:var(--a)} .stat.no .v{color:var(--f)} .stat.avg .v{color:var(--brand)}
+
+  .reportline{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:.92rem}
+  .reportline:last-child{border-bottom:0}
+  .reportline b{font-variant-numeric:tabular-nums}
+
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+  .foot{text-align:center;color:#94a3b8;font-size:.74rem;margin-top:22px}
+  .hidden{display:none !important}
+  @media (max-width:400px){
+    .srow{grid-template-columns:24px minmax(0,1fr) 78px;gap:6px;padding:9px 8px}
+    .wrap{padding:12px 10px 44px}
+    header.top h1{font-size:1.32rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">Student Management</span>
+    <h1>إدارة الطلاب</h1>
+    <p>سجّل درجات الطلاب واطلع على التقديرات وتقرير الأداء.</p>
+  </header>
+
+  <!-- الخطوة 1 -->
+  <section class="card" id="step1">
+    <h2>١. عدد الطلاب</h2>
+    <p class="hint">اكتب رقم من 1 لـ 30.</p>
+    <div class="row1">
+      <div class="grow">
+        <label for="countInput">عدد الطلاب</label>
+        <input id="countInput" type="text" inputmode="numeric" placeholder="مثال: 5" autocomplete="off">
+      </div>
+      <button id="countBtn" type="button">التالي</button>
+    </div>
+    <p class="err" id="countErr" aria-live="polite"></p>
+  </section>
+
+  <!-- الخطوة 2 -->
+  <section class="card hidden" id="step2">
+    <h2>٢. بيانات الطلاب</h2>
+    <p class="hint">اسم غير فاضي، ودرجة صحيحة من 0 لـ 100.</p>
+    <div class="srows" id="srows"></div>
+    <p class="err" id="formErr" aria-live="polite"></p>
+    <div class="actions">
+      <button id="calcBtn" type="button">احسب النتيجة</button>
+      <button id="backBtn" type="button" class="ghost">تغيير العدد</button>
+    </div>
+  </section>
+
+  <!-- النتيجة -->
+  <section class="card hidden" id="step3">
+    <h2>٣. جدول الدرجات</h2>
+    <p class="hint" id="tableHint"></p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>التقدير</th><th>التقييم</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="actions" style="margin-top:16px">
+      <button id="editBtn" type="button" class="ghost">تعديل البيانات</button>
+      <button id="resetBtn" type="button">طلاب جداد</button>
+    </div>
+  </section>
+
+  <p class="foot">نسخة HTML من برنامج StudentManagement — بتشتغل من غير نت.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = { count: 0, names: [], grades: [] };
+
+  var step1 = document.getElementById("step1");
+  var step2 = document.getElementById("step2");
+  var step3 = document.getElementById("step3");
+  var countInput = document.getElementById("countInput");
+  var countErr = document.getElementById("countErr");
+  var srows = document.getElementById("srows");
+  var formErr = document.getElementById("formErr");
+  var tbody = document.getElementById("tbody");
+  var statsBox = document.getElementById("stats");
+  var tableHint = document.getElementById("tableHint");
+
+  /* ---------- نفس منطق البرنامج ---------- */
+
+  // digits only, at most 3 of them + range check  (readInt)
+  function readInt(text, min, max) {
+    if (!/^\d{1,3}$/.test(text)) return null;
+    var value = parseInt(text, 10);
+    if (value >= min && value <= max) return value;
+    return null;
+  }
+
+  // name must not be empty (readName)
+  function readName(text) {
+    var name = text.trim();
+    return name.length ? name : null;
+  }
+
+  function getLetterGrade(grade) {
+    if (grade >= 90) return "A";
+    if (grade >= 80) return "B";
+    if (grade >= 70) return "C";
+    if (grade >= 50) return "D";
+    return "F";
+  }
+
+  var CLASS_AR = { A: "ممتاز", B: "جيد جدًا", C: "جيد", D: "مقبول", F: "راسب" };
+  var CLASS_EN = { A: "Excellent", B: "Very Good", C: "Good", D: "Pass", F: "Fail" };
+  function getClassification(letter) { return CLASS_AR[letter] || CLASS_AR.F; }
+
+  function calculateAverage(grades) {
+    var sum = 0;
+    for (var i = 0; i < grades.length; i++) sum += grades[i];
+    return sum / grades.length;
+  }
+
+  function fmt2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+
+  /* ---------- الشاشات ---------- */
+
+  function show(el) { el.classList.remove("hidden"); }
+  function hide(el) { el.classList.add("hidden"); }
+
+  function buildRows() {
+    srows.innerHTML = "";
+    for (var i = 0; i < state.count; i++) {
+      var row = document.createElement("div");
+      row.className = "srow";
+
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = String(i + 1);
+
+      var f1 = document.createElement("div");
+      var l1 = document.createElement("label");
+      l1.setAttribute("for", "n" + i);
+      l1.textContent = "الاسم";
+      var i1 = document.createElement("input");
+      i1.type = "text";
+      i1.id = "n" + i;
+      i1.placeholder = "اسم الطالب " + (i + 1);
+      i1.autocomplete = "off";
+      i1.value = state.names[i] || "";
+      f1.appendChild(l1); f1.appendChild(i1);
+
+      var f2 = document.createElement("div");
+      var l2 = document.createElement("label");
+      l2.setAttribute("for", "g" + i);
+      l2.textContent = "الدرجة";
+      var i2 = document.createElement("input");
+      i2.type = "text";
+      i2.id = "g" + i;
+      i2.inputMode = "numeric";
+      i2.placeholder = "0 - 100";
+      i2.autocomplete = "off";
+      i2.value = (state.grades[i] === undefined || state.grades[i] === null) ? "" : String(state.grades[i]);
+      f2.appendChild(l2); f2.appendChild(i2);
+
+      var e = document.createElement("p");
+      e.className = "err";
+      e.id = "e" + i;
+      e.setAttribute("aria-live", "polite");
+
+      row.appendChild(num); row.appendChild(f1); row.appendChild(f2); row.appendChild(e);
+      srows.appendChild(row);
+    }
+  }
+
+  function collect() {
+    var ok = true;
+    formErr.textContent = "";
+    state.names = [];
+    state.grades = [];
+
+    for (var i = 0; i < state.count; i++) {
+      var nameEl = document.getElementById("n" + i);
+      var gradeEl = document.getElementById("g" + i);
+      var errEl = document.getElementById("e" + i);
+      nameEl.classList.remove("bad");
+      gradeEl.classList.remove("bad");
+      errEl.textContent = "";
+
+      var name = readName(nameEl.value);
+      var grade = readInt(gradeEl.value.trim(), 0, 100);
+      var problems = [];
+
+      if (name === null) {
+        nameEl.classList.add("bad");
+        problems.push("اكتب اسم الطالب");
+        ok = false;
+      }
+      if (grade === null) {
+        gradeEl.classList.add("bad");
+        problems.push("رقم غير صحيح، جرب تاني.");
+        ok = false;
+      }
+      if (problems.length) errEl.textContent = problems.join(" — ");
+
+      state.names.push(name === null ? "" : name);
+      state.grades.push(grade === null ? null : grade);
+    }
+
+    if (!ok) formErr.textContent = "فيه بيانات ناقصة أو غلط، صحّحها الأول.";
+    return ok;
+  }
+
+  function render() {
+    var names = state.names;
+    var grades = state.grades;
+    var count = state.count;
+
+    var highest = grades[0];
+    var lowest = grades[0];
+    var passed = 0;
+
+    tbody.innerHTML = "";
+
+    for (var i = 0; i < count; i++) {
+      if (grades[i] > highest) highest = grades[i];
+      if (grades[i] < lowest) lowest = grades[i];
+      if (grades[i] >= 50) passed++;
+
+      var letter = getLetterGrade(grades[i]);
+
+      var tr = document.createElement("tr");
+
+      var tdNum = document.createElement("td");
+      tdNum.textContent = String(i + 1);
+
+      var tdName = document.createElement("td");
+      tdName.className = "name";
+      tdName.textContent = names[i];
+
+      var tdGrade = document.createElement("td");
+      tdGrade.className = "grade";
+      tdGrade.textContent = String(grades[i]);
+
+      var tdLetter = document.createElement("td");
+      var pill = document.createElement("span");
+      pill.className = "pill L-" + letter;
+      pill.textContent = letter;
+      tdLetter.appendChild(pill);
+
+      var tdCls = document.createElement("td");
+      tdCls.className = "cls";
+      tdCls.innerHTML = "";
+      var main = document.createElement("span");
+      main.textContent = getClassification(letter);
+      var en = document.createElement("small");
+      en.textContent = CLASS_EN[letter];
+      tdCls.appendChild(main); tdCls.appendChild(en);
+
+      tr.appendChild(tdNum); tr.appendChild(tdName); tr.appendChild(tdGrade);
+      tr.appendChild(tdLetter); tr.appendChild(tdCls);
+      tbody.appendChild(tr);
+    }
+
+    var failed = count - passed;
+    var passPercentage = passed * 100.0 / count;
+    var average = calculateAverage(grades);
+
+    tableHint.textContent = "--- تقرير الأداء ---";
+
+    var cards = [
+      { k: "عدد الطلاب", v: String(count), cls: "" },
+      { k: "متوسط الفصل", v: fmt2(average), cls: "avg" },
+      { k: "أعلى درجة", v: String(highest), cls: "" },
+      { k: "أقل درجة", v: String(lowest), cls: "" },
+      { k: "ناجح", v: String(passed), cls: "ok" },
+      { k: "راسب", v: String(failed), cls: "no" },
+      { k: "نسبة النجاح", v: fmt2(passPercentage) + "%", cls: "avg" }
+    ];
+
+    statsBox.innerHTML = "";
+    for (var c = 0; c < cards.length; c++) {
+      var d = document.createElement("div");
+      d.className = "stat " + cards[c].cls;
+      var k = document.createElement("div");
+      k.className = "k"; k.textContent = cards[c].k;
+      var v = document.createElement("div");
+      v.className = "v"; v.textContent = cards[c].v;
+      d.appendChild(k); d.appendChild(v);
+      statsBox.appendChild(d);
+    }
+  }
+
+  /* ---------- الأحداث ---------- */
+
+  document.getElementById("countBtn").addEventListener("click", function () {
+    var value = readInt(countInput.value.trim(), 1, 30);
+    countInput.classList.remove("bad");
+    countErr.textContent = "";
+    if (value === null) {
+      countInput.classList.add("bad");
+      countErr.textContent = "رقم غير صحيح، جرب تاني. (من 1 لـ 30)";
+      countInput.focus();
+      return;
+    }
+    state.count = value;
+    if (state.names.length !== value) { state.names = []; state.grades = []; }
+    buildRows();
+    hide(step1); show(step2); hide(step3);
+    var first = document.getElementById("n0");
+    if (first) first.focus();
+  });
+
+  countInput.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); document.getElementById("countBtn").click(); }
+  });
+
+  document.getElementById("calcBtn").addEventListener("click", function () {
+    if (!collect()) return;
+    render();
+    hide(step1); hide(step2); show(step3);
+    step3.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("backBtn").addEventListener("click", function () {
+    hide(step2); hide(step3); show(step1);
+    countInput.focus();
+  });
+
+  document.getElementById("editBtn").addEventListener("click", function () {
+    hide(step3); show(step2);
+    var first = document.getElementById("n0");
+    if (first) first.focus();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    state = { count: 0, names: [], grades: [] };
+    countInput.value = "";
+    countInput.classList.remove("bad");
+    countErr.textContent = "";
+    formErr.textContent = "";
+    srows.innerHTML = "";
+    tbody.innerHTML = "";
+    statsBox.innerHTML = "";
+    hide(step2); hide(step3); show(step1);
+    countInput.focus();
+  });
+
+  // Enter inside the student rows moves forward, and submits on the last grade
+  srows.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Enter") return;
+    ev.preventDefault();
+    var inputs = srows.querySelectorAll("input");
+    var idx = Array.prototype.indexOf.call(inputs, ev.target);
+    if (idx > -1 && idx < inputs.length - 1) inputs[idx + 1].focus();
+    else document.getElementById("calcBtn").click();
+  });
+
+  countInput.focus();
+})();
+</script>
+</body>
+</html>
