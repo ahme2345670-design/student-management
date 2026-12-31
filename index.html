@@ -88,6 +88,7 @@
   .stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc}
   .stat .k{font-size:.74rem;color:var(--muted);font-weight:600}
   .stat .v{font-size:1.22rem;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+  .subhead{margin:20px 0 0;font-size:.95rem;color:var(--brand);font-weight:800}
   .stat.ok .v{color:var(--a)} .stat.no .v{color:var(--f)} .stat.avg .v{color:var(--brand)}
 
   .reportline{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:.92rem}
@@ -97,6 +98,10 @@
   .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
   .foot{text-align:center;color:#94a3b8;font-size:.74rem;margin-top:22px}
   .hidden{display:none !important}
+  @media (max-width:480px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stats .stat:last-child:nth-child(odd){grid-column:1/-1}
+  }
   @media (max-width:400px){
     .srow{grid-template-columns:24px minmax(0,1fr) 78px;gap:6px;padding:9px 8px}
     .wrap{padding:12px 10px 44px}
@@ -141,7 +146,7 @@
   <!-- النتيجة -->
   <section class="card hidden" id="step3">
     <h2>٣. جدول الدرجات</h2>
-    <p class="hint" id="tableHint"></p>
+    <p class="hint">الاسم والدرجة والتقدير لكل طالب.</p>
     <div class="tablewrap">
       <table>
         <thead>
@@ -150,6 +155,7 @@
         <tbody id="tbody"></tbody>
       </table>
     </div>
+    <h3 class="subhead">تقرير الأداء</h3>
     <div class="stats" id="stats"></div>
     <div class="actions" style="margin-top:16px">
       <button id="editBtn" type="button" class="ghost">تعديل البيانات</button>
@@ -175,7 +181,6 @@
   var formErr = document.getElementById("formErr");
   var tbody = document.getElementById("tbody");
   var statsBox = document.getElementById("stats");
-  var tableHint = document.getElementById("tableHint");
 
   /* ---------- نفس منطق البرنامج ---------- */
 
@@ -355,8 +360,6 @@
     var failed = count - passed;
     var passPercentage = passed * 100.0 / count;
     var average = calculateAverage(grades);
-
-    tableHint.textContent = "--- تقرير الأداء ---";
 
     var cards = [
       { k: "عدد الطلاب", v: String(count), cls: "" },
